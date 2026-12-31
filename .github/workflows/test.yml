@@ -1,0 +1,22 @@
+# Installs what is published here, with the command that users type.
+name: test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_ANALYTICS: 1
+    steps:
+      - run: brew update
+      - run: brew install erwindavid/tap/margile
+      - run: brew test erwindavid/tap/margile
+      - run: brew style erwindavid/tap
+      - run: brew audit --strict --online erwindavid/tap/margile
