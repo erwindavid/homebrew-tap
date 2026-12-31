@@ -1,0 +1,51 @@
+# Follows PyPI: when Margile has a new version there, tries it on a Mac, then publishes it here.
+# Runs four times a day, or by hand: Actions > update > Run workflow.
+name: update
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: update
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.look.outputs.result }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: look
+        run: echo "result=$(python3 update.py)" | tee -a "$GITHUB_OUTPUT"
+
+  update:
+    needs: look
+    if: needs.look.outputs.result == 'changed'
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    env:
+      HOMEBREW_NO_ANALYTICS: 1
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 update.py
+      - run: brew update
+      - run: brew tap erwindavid/tap
+      - run: cp Formula/margile.rb "$(brew --repository erwindavid/tap)/Formula/margile.rb"
+      - run: brew install erwindavid/tap/margile
+      - run: brew test erwindavid/tap/margile
+      - run: brew audit --strict --online erwindavid/tap/margile
+      - name: Publish
+        run: |
+          version=$(sed -n 's/.*margile-\(.*\)\.tar\.gz"/\1/p' Formula/margile.rb)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Margile $version" -- Formula/margile.rb
+          git push
