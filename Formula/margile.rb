@@ -3,8 +3,8 @@ class Margile < Formula
 
   desc "Agile boards made of Markdown files, for developers and their AI assistants"
   homepage "https://margile.erwindavid.com"
-  url "https://files.pythonhosted.org/packages/cd/c5/cb03f7851da8b4d8f23cacbbe487634574e6e6c62fc4d07044d932261a36/margile-0.7.8.tar.gz"
-  sha256 "f3e22b264c9fe2162c73488345ca3f56ac6250dcf8e829d4f42a1d7b34dcd63d"
+  url "https://files.pythonhosted.org/packages/c9/91/bf8d038785228cb82dd96d9aca18daa9a4610ea404bb1b932223a98a74f1/margile-0.7.9.tar.gz"
+  sha256 "19317cb600c7906b0ff33890af10c89ddd135e5744d27784ab7409e2cfa390da"
   license "MIT"
 
   depends_on "python@3.15"
