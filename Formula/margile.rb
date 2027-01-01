@@ -17,6 +17,7 @@ class Margile < Formula
     system bin/"margile", "example", "demo"
     assert_match "11 items checked, 0 errors", shell_output("#{bin}/margile check demo")
     system bin/"margile", "init", "project"
+    touch testpath/"project/board/_Epics/AUTH.md"
     (testpath/"project/board/1 Backlog/AUTH-Login page.md").write "Users can sign in.\n"
     cd "project" do
       system bin/"margile", "move", "Login page", "To Do"
